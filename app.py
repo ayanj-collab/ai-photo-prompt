@@ -11,7 +11,7 @@ st.write("Apni photo upload kariye aur uska detailed prompt paaiye!")
 API_KEY = st.secrets["GEMINI_API_KEY"]
 client = genai.Client(api_key=API_KEY)
 
-MODELS = ["gemini-4-hydrogen", "gemini-2.5-flash"]
+MODELS = ["gemini-4-hydrogen", "gemini-3.5-flash-lite"]
 
 INSTRUCTION = (
     "Analyze this image and write a detailed image generation "
@@ -33,13 +33,16 @@ def stream_prompt(img):
                         started = True
                         yield chunk.text
                 return
-            except Exception as e:
+                        except Exception as e:
                 msg = str(e)
                 if started:
                     return  # beech mein ruka toh jo mila wahi dikhao
+                if "404" in msg:
+                    break
                 if "503" in msg or "429" in msg:
                     time.sleep(wait)
                 else:
+                    raise
                     raise
     yield "Abhi server bahut busy hai, thodi der baad try karein."
 
