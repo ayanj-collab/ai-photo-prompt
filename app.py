@@ -33,7 +33,7 @@ def stream_prompt(img):
                         started = True
                         yield chunk.text
                 return
-                        except Exception as e:
+            except Exception as e:
                 msg = str(e)
                 if started:
                     return  # beech mein ruka toh jo mila wahi dikhao
