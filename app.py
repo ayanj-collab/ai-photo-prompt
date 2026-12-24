@@ -21,14 +21,15 @@ with st.sidebar:
 st.title("AI Photo to Prompt Generator 📸")
 st.write("Apni photo upload kariye aur uska detailed prompt paaiye!")
 
-# Apni API key daaliye (ya Secrets use kariye)
+# API key Streamlit Secrets se lega
 API_KEY = st.secrets["GEMINI_API_KEY"]
 client = genai.Client(api_key=API_KEY)
 
 uploaded_file = st.file_uploader("Photo choose kariye", type=["jpg", "jpeg", "png"])
 
 if uploaded_file is not None:
-    img = Image.open(uploaded_file)
+    img = Image.open(uploaded_file).convert("RGB")
+    img.thumbnail((1024, 1024))
     st.image(img, caption="Aapki photo", use_container_width=True)
 
     if st.button("Prompt Nikaaliye"):
@@ -38,27 +39,18 @@ if uploaded_file is not None:
                 response = client.models.generate_content(
                     model="gemini-3.8-flash",
                     contents=[
-                        {
-                            "role": "user",
-                            "parts": [
-                                {
-                                    "text": (
-                                        "Analyze this image and write a detailed image generation prompt in English "
-                                        "that could recreate this image. Include instructions to maintain the exact "
-                                        "facial features, identity, expression, and pose of the person. Do not alter the face. "
-                                        "Only output the prompt, nothing else."
-                                    )
-                                },
-                                img
-                            ]
-                        }
+                        "Analyze this image and write a detailed image generation prompt in English "
+                        "that could recreate this image. Include instructions to maintain the exact "
+                        "facial features, identity, expression, and pose of the person. Do not alter the face. "
+                        "Only output the prompt, nothing else.",
+                        img
                     ]
                 )
                 st.session_state.total_prompts += 1
                 st.session_state.last_status = "Success"
                 st.success("Prompt mil gaya!")
                 st.subheader("Aapka Prompt:")
-                st.code(response.text, language=None)  # copy button ke saath
+                st.code(response.text, language=None)
             except Exception as e:
                 st.session_state.last_status = f"Error: {str(e)}"
                 st.error(f"Error: {e}")
